@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Login — PlayBase{% endblock %}
+
+{% block content %}
+<div class="main-content narrow">
+  <div class="form-panel">
+    <h2>Bem-vindo de volta</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('jogos.login') }}" method="POST">
+      <div class="field-group">
+        <label>E-mail</label>
+        <input type="email" name="email" placeholder="seu@email.com" required>
+      </div>
+      <div class="field-group">
+        <label>Senha</label>
+        <input type="password" name="senha" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn-submit">Entrar</button>
+    </form>
+
+    <div class="divider"></div>
+    <p class="auth-link">Não tem conta? <a href="{{ url_for('jogos.cadastro_usuario') }}">Cadastre-se</a></p>
+  </div>
+</div>
+{% endblock %}

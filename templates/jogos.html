@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Jogos — PlayBase{% endblock %}
+
+{% block content %}
+<div class="main-content">
+
+  <form method="get" action="{{ url_for('jogos.buscar_jogos') }}" class="search-bar anim-fade-up">
+    <input type="text" name="busca" placeholder="Buscar jogo..." value="{{ termo or '' }}">
+    <button type="submit" class="btn-search">🔍 Buscar</button>
+  </form>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}" style="margin-bottom:20px;">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  <div class="game-grid stagger">
+    {% for jogo in jogos %}
+    <div class="card">
+
+      <div class="card-img-wrap">
+        <img src="/{{ jogo.imagem }}" alt="{{ jogo.nome }}">
+        <div class="card-tags">
+          {% if jogo.tag_lancamento %}<span class="tag tag-green">🚀 Lançamento</span>{% endif %}
+          {% if jogo.tag_destaque  %}<span class="tag tag-purple">⭐ Destaque</span>{% endif %}
+          {% if jogo.tag_promocao  %}<span class="tag tag-yellow">🔥 Promoção</span>{% endif %}
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="card-title">{{ jogo.nome }}</div>
+        <div class="card-pills">
+          <span class="card-pill"><strong>Dev</strong>{{ jogo.desenvolvedora }}</span>
+          <span class="card-pill"><strong>Data</strong>{{ jogo.dataLancamento }}</span>
+          <span class="card-pill"><strong>Gênero</strong>{{ jogo.genero }}</span>
+          <span class="card-pill"><strong>Plataformas</strong>{{ jogo.plataformas }}</span>
+          <span class="card-pill"><strong>Cat.</strong>{{ jogo.categoria_nome }}</span>
+        </div>
+        <p class="card-sinopse">{{ jogo.sinopse }}</p>
+      </div>
+
+      {% if session.get('usuarioLogado') %}
+      <div class="card-actions">
+        <a href="{{ url_for('jogos.editar_jogo', id=jogo.id) }}" class="btn btn-warning" style="flex:1;">Editar</a>
+        <form action="{{ url_for('jogos.excluir_jogo', id=jogo.id) }}" method="post" style="flex:1;">
+          <button type="submit" class="btn btn-danger" style="width:100%;">Excluir</button>
+        </form>
+      </div>
+      {% endif %}
+
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <p>Nenhum jogo cadastrado ainda.</p>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}
