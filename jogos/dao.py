@@ -3,6 +3,7 @@ import os
 import mysql.connector
 from .models import Jogo, Usuario
 from werkzeug.security import check_password_hash
+
 # ----------------- CLASSE JOGODAO -----------------
 class JogoDAO:
     def __init__(self):
@@ -39,13 +40,11 @@ class JogoDAO:
                 (nome, desenvolvedora, dataLancamento, genero, sinopse, plataformas, imagem, categoria_id,
                  tag_lancamento, tag_destaque, tag_promocao)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)"""
-
         valores = [
             jogo.nome, jogo.desenvolvedora, jogo.dataLancamento, jogo.genero,
             jogo.sinopse, jogo.plataformas, jogo.imagem, jogo.categoria_id,
             jogo.tag_lancamento, jogo.tag_destaque, jogo.tag_promocao
         ]
-
         conn = self.__get_connection()
         cursor = conn.cursor()
         try:
@@ -120,7 +119,8 @@ class JogoDAO:
         try:
             consulta = """
                 SELECT j.id, j.nome, j.desenvolvedora, j.dataLancamento, j.genero, j.sinopse,
-                    j.plataformas, j.imagem, j.categoria_id, c.nome AS categoria_nome
+                    j.plataformas, j.imagem, j.categoria_id, c.nome AS categoria_nome,
+                    j.tag_lancamento, j.tag_destaque, j.tag_promocao
                 FROM jogos j
                 JOIN categorias c ON j.categoria_id = c.id
                 WHERE j.nome LIKE %s
@@ -132,14 +132,13 @@ class JogoDAO:
             conn.close()
 
 
-
-
+# ----------------- CLASSE USUARIODAO -----------------
 class UsuarioDAO:
     def __init__(self):
         self.db_config = {
             'host': os.getenv("MYSQL_HOST"),
             'user': os.getenv("MYSQL_USER"),
-            'password': os.getenv("MYSQL_PASSWORD",),
+            'password': os.getenv("MYSQL_PASSWORD"),
             'database': os.getenv("MYSQL_DATABASE"),
             'port': int(os.getenv("MYSQL_PORT"))
         }
@@ -151,9 +150,7 @@ class UsuarioDAO:
         if self.verificar_cadastrado(usuario.email):
             return "email"
         sql = "INSERT INTO usuarios(nome,email,senha,foto,is_admin) VALUES (%s, %s, %s, %s, %s)"
-
         valores = [usuario.nome, usuario.email, usuario.senha, usuario.foto, usuario.is_admin]
-
         conn = self.__get_connection()
         cursor = conn.cursor()
         try:
@@ -180,13 +177,10 @@ class UsuarioDAO:
         try:
             cursor.execute("SELECT * FROM usuarios WHERE email=%s", [usuario.email])
             linha = cursor.fetchone()
-        
             if not linha:
                 return None
-
             if not check_password_hash(linha["senha"], usuario.senha):
                 return "senhaErrada"
-
             return "senhaCorreta"
         finally:
             cursor.close()
@@ -201,11 +195,10 @@ class UsuarioDAO:
         finally:
             cursor.close()
             conn.close()
-    
+
     def buscar_usuario(self, email):
         conn = self.__get_connection()
         cursor = conn.cursor(dictionary=True)
-
         try:
             cursor.execute("SELECT * FROM usuarios WHERE email=%s", [email])
             return cursor.fetchone()
@@ -245,18 +238,53 @@ class UsuarioDAO:
 
     def atualizar_usuario(self, nome, senha, foto, email):
         sql = "UPDATE usuarios SET nome=%s, senha=%s, foto=%s WHERE email=%s"
-
-        valores = [nome, senha, foto, email]
-
         conn = self.__get_connection()
         cursor = conn.cursor()
-
         try:
-            cursor.execute(sql, valores)
+            cursor.execute(sql, [nome, senha, foto, email])
             conn.commit()
         finally:
             cursor.close()
             conn.close()
+
+
+    def salvar_token_reset(self, email, token):
+        conn = self.__get_connection()
+        cursor = conn.cursor()
+        try:
+            cursor.execute(
+                "UPDATE usuarios SET reset_token=%s WHERE email=%s",
+                [token, email]
+            )
+            conn.commit()
+        finally:
+            cursor.close()
+            conn.close()
+
+    def buscar_usuario_por_token(self, token):
+        conn = self.__get_connection()
+        cursor = conn.cursor(dictionary=True)
+        try:
+            cursor.execute("SELECT * FROM usuarios WHERE reset_token=%s", [token])
+            return cursor.fetchone()
+        finally:
+            cursor.close()
+            conn.close()
+
+    def atualizar_senha(self, email, nova_senha_hash):
+        conn = self.__get_connection()
+        cursor = conn.cursor()
+        try:
+            cursor.execute(
+                "UPDATE usuarios SET senha=%s, reset_token=NULL WHERE email=%s",
+                [nova_senha_hash, email]
+            )
+            conn.commit()
+        finally:
+            cursor.close()
+            conn.close()
+
+
 
 class CategoriaDAO:
     def __init__(self):
@@ -270,7 +298,7 @@ class CategoriaDAO:
 
     def __get_connection(self):
         return mysql.connector.connect(**self.db_config)
-    
+
     def listar_categorias(self):
         conn = self.__get_connection()
         cursor = conn.cursor(dictionary=True)
@@ -290,7 +318,7 @@ class CategoriaDAO:
         finally:
             cursor.close()
             conn.close()
-    
+
     def remover_categoria(self, id):
         conn = self.__get_connection()
         cursor = conn.cursor()

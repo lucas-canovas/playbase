@@ -1,3 +1,6 @@
+/* ═══════════════════════════════════════════════════════════
+   PLAYBASE — Global Stylesheet v3
+   ═══════════════════════════════════════════════════════════ */
 
 @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap');
 
@@ -706,19 +709,124 @@ input[type="file"]::-webkit-file-upload-button:hover { background: var(--green-d
   .user-actions { width:100%; }
 }
 
-.card-img-wrap {
-  position: relative;
-  width: 100%;
-  height: 200px;          /* altura fixa para uniformizar */
+/* ══════════════════════════════════════════════════════════
+   CARD HERO (primeiro jogo em destaque)
+══════════════════════════════════════════════════════════ */
+.card-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 420px;
+  border-radius: var(--r-lg);
   overflow: hidden;
-  background: var(--surface-2);
-  flex-shrink: 0;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+  transition: box-shadow 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+.card-hero:hover {
+  border-color: rgba(0,255,102,0.2);
+  box-shadow: 0 32px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,255,102,0.08);
 }
 
-.card-img-wrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;       /* mantém proporção sem distorcer */
-  object-position: center; /* centraliza a imagem */
-  display: block;          /* evita comportamento inline */
+/* Lado esquerdo: imagem */
+.card-hero-img {
+  position: relative;
+  overflow: hidden;
+}
+.card-hero-img img {
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center top;
+  transition: transform 0.6s var(--ease);
+}
+.card-hero:hover .card-hero-img img { transform: scale(1.04); }
+
+.card-hero-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to right, transparent 60%, var(--surface) 100%);
+  pointer-events: none;
+}
+.card-hero-img .card-tags { top: 16px; left: 16px; }
+
+/* Lado direito: conteúdo */
+.card-hero-body {
+  padding: 40px 40px 36px;
+  display: flex; flex-direction: column; gap: 14px;
+  justify-content: center;
+}
+
+.card-hero-label {
+  font-family: var(--fh); font-size: 0.65rem; font-weight: 700;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--green); margin-bottom: 2px;
+}
+
+.card-hero-title {
+  font-family: var(--fh);
+  font-size: clamp(1.6rem, 2.8vw, 2.4rem);
+  font-weight: 800; letter-spacing: -0.03em; line-height: 1.1;
+  color: var(--text);
+}
+
+.card-hero-meta {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  font-size: 0.82rem; color: var(--text-muted);
+}
+.card-hero-dot { color: var(--text-faint); }
+
+.card-hero-sinopse {
+  font-size: 0.9rem; color: var(--text-muted); line-height: 1.65;
+  display: -webkit-box; -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
+
+.card-hero-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.card-hero-actions {
+  display: flex; gap: 10px; flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+/* ══════════════════════════════════════════════════════════
+   CARD HOVER OVERLAY (sinopse aparece no hover)
+══════════════════════════════════════════════════════════ */
+.card-hover-overlay {
+  position: absolute; inset: 0; z-index: 3;
+  background: rgba(10,10,10,0.92);
+  backdrop-filter: blur(4px);
+  display: flex; flex-direction: column;
+  justify-content: flex-end;
+  padding: 20px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.28s var(--ease), transform 0.28s var(--ease);
+  pointer-events: none;
+}
+.card:hover .card-hover-overlay {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.card-hover-sinopse {
+  font-size: 0.82rem; color: var(--text-muted); line-height: 1.6;
+  display: -webkit-box; -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical; overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.card-hover-actions {
+  display: flex; gap: 8px;
+}
+.card-hover-actions .btn { flex: 1; }
+.card-hover-actions form { flex: 1; }
+.card-hover-actions form .btn { width: 100%; }
+
+/* ── Responsive: hero vira coluna em telas menores ──────── */
+@media (max-width: 900px) {
+  .card-hero { grid-template-columns: 1fr; }
+  .card-hero-img { height: 260px; }
+  .card-hero-overlay {
+    background: linear-gradient(to top, var(--surface) 10%, transparent 100%);
+  }
+  .card-hero-body { padding: 28px 24px 30px; }
 }

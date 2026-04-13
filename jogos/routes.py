@@ -1,9 +1,8 @@
 # jogos/routes.py
 from flask import request, render_template
 from .controllers import JogosController, UsuariosController, CategoriasController, UsuariosAdminController
-from . import jogos_bp  # blueprint já criado em __init__.py
+from . import jogos_bp
 
-# Instâncias dos controllers
 controller = JogosController()
 controllerUsuario = UsuariosController()
 categorias_controller = CategoriasController()
@@ -23,11 +22,9 @@ def cadastrar_jogo():
         return controller.cadastrar_jogo()
     return controller.preparar_cadastro()
 
-
 @jogos_bp.route("/jogos")
 def listar_jogos():
     return controller.listar_jogos()
-
 
 @jogos_bp.route("/editar/<int:id>", methods=["GET", "POST"])
 def editar_jogo(id):
@@ -35,10 +32,13 @@ def editar_jogo(id):
         return controller.editar_jogo(id)
     return controller.preparar_edicao(id)
 
-
 @jogos_bp.route("/excluir/<int:id>", methods=["POST"])
 def excluir_jogo(id):
     return controller.remover_jogo(id)
+
+@jogos_bp.route("/jogos/buscar")
+def buscar_jogos():
+    return controller.buscar_jogos()
 
 
 # --- ROTAS DE USUÁRIOS ---
@@ -48,23 +48,15 @@ def cadastro_usuario():
         return controllerUsuario.cadastro_usuario()
     return controllerUsuario.preparar_cadastro_usuario()
 
-
 @jogos_bp.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
         return controllerUsuario.login()
     return controllerUsuario.preparar_login()
 
-
 @jogos_bp.route("/logout")
 def logout():
     return controllerUsuario.logout()
-
-
-# --- ROTA CONTATO ---
-@jogos_bp.route("/contato")
-def contato():
-    return render_template("contato.html")
 
 @jogos_bp.route("/perfil", methods=["GET", "POST"])
 def perfil():
@@ -72,11 +64,33 @@ def perfil():
         return controllerUsuario.editar_usuario()
     return controllerUsuario.preparar_edicao_usuario()
 
+
+# --- RECUPERAÇÃO DE SENHA ---
+@jogos_bp.route("/esqueci-senha", methods=["GET", "POST"])
+def esqueci_senha():
+    if request.method == "POST":
+        return controllerUsuario.esqueci_senha()
+    return controllerUsuario.preparar_esqueci_senha()
+
+@jogos_bp.route("/redefinir-senha/<token>", methods=["GET", "POST"])
+def redefinir_senha(token):
+    if request.method == "POST":
+        return controllerUsuario.redefinir_senha(token)
+    return controllerUsuario.preparar_redefinir_senha(token)
+
+
+# --- ROTA CONTATO ---
+@jogos_bp.route("/contato")
+def contato():
+    return render_template("contato.html")
+
+
+# --- CATEGORIAS ---
 @jogos_bp.route("/categorias")
 def listar_categorias():
     return categorias_controller.listar_categorias()
 
-@jogos_bp.route("/categorias/adicionar", methods=["GET","POST"])
+@jogos_bp.route("/categorias/adicionar", methods=["GET", "POST"])
 def adicionar_categoria():
     return categorias_controller.adicionar_categoria()
 
@@ -88,12 +102,8 @@ def remover_categoria(id):
 def editar_categoria(id):
     return categorias_controller.editar_categoria(id)
 
-@jogos_bp.route("/jogos/buscar")
-def buscar_jogos():
-    return controller.buscar_jogos()
 
-
-
+# --- USUÁRIOS (admin) ---
 @jogos_bp.route("/usuarios")
 def listar_usuarios():
     return usuarios_admin_controller.listar_usuarios()

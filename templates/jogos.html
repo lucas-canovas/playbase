@@ -17,47 +17,93 @@
     {% endif %}
   {% endwith %}
 
-  <div class="game-grid stagger">
-    {% for jogo in jogos %}
-    <div class="card">
+  {% if jogos %}
 
-      <div class="card-img-wrap">
-        <img src="/{{ jogo.imagem }}" alt="{{ jogo.nome }}">
+    {# ── CARD DESTAQUE (primeiro jogo) ─────────────────────── #}
+    {% set destaque = jogos[0] %}
+    <div class="card-hero anim-fade-up">
+      <div class="card-hero-img">
+        <img src="/{{ destaque.imagem }}" alt="{{ destaque.nome }}">
+        <div class="card-hero-overlay"></div>
         <div class="card-tags">
-          {% if jogo.tag_lancamento %}<span class="tag tag-green">🚀 Lançamento</span>{% endif %}
-          {% if jogo.tag_destaque  %}<span class="tag tag-purple">⭐ Destaque</span>{% endif %}
-          {% if jogo.tag_promocao  %}<span class="tag tag-yellow">🔥 Promoção</span>{% endif %}
+          {% if destaque.tag_lancamento %}<span class="tag tag-green">🚀 Lançamento</span>{% endif %}
+          {% if destaque.tag_destaque  %}<span class="tag tag-purple">⭐ Destaque</span>{% endif %}
+          {% if destaque.tag_promocao  %}<span class="tag tag-yellow">🔥 Promoção</span>{% endif %}
         </div>
       </div>
-
-      <div class="card-body">
-        <div class="card-title">{{ jogo.nome }}</div>
-        <div class="card-pills">
-          <span class="card-pill"><strong>Dev</strong>{{ jogo.desenvolvedora }}</span>
-          <span class="card-pill"><strong>Data</strong>{{ jogo.dataLancamento }}</span>
-          <span class="card-pill"><strong>Gênero</strong>{{ jogo.genero }}</span>
-          <span class="card-pill"><strong>Plataformas</strong>{{ jogo.plataformas }}</span>
-          <span class="card-pill"><strong>Cat.</strong>{{ jogo.categoria_nome }}</span>
+      <div class="card-hero-body">
+        <div class="card-hero-label">Em Destaque</div>
+        <div class="card-hero-title">{{ destaque.nome }}</div>
+        <div class="card-hero-meta">
+          <span>{{ destaque.desenvolvedora }}</span>
+          <span class="card-hero-dot">·</span>
+          <span>{{ destaque.genero }}</span>
+          <span class="card-hero-dot">·</span>
+          <span>{{ destaque.dataLancamento }}</span>
         </div>
-        <p class="card-sinopse">{{ jogo.sinopse }}</p>
+        <p class="card-hero-sinopse">{{ destaque.sinopse }}</p>
+        <div class="card-hero-pills">
+          <span class="card-pill"><strong>Plataformas</strong>{{ destaque.plataformas }}</span>
+          <span class="card-pill"><strong>Cat.</strong>{{ destaque.categoria_nome }}</span>
+        </div>
+        {% if session.get('usuarioLogado') %}
+        <div class="card-hero-actions">
+          <a href="{{ url_for('jogos.editar_jogo', id=destaque.id) }}" class="btn btn-warning">Editar</a>
+          <form action="{{ url_for('jogos.excluir_jogo', id=destaque.id) }}" method="post">
+            <button type="submit" class="btn btn-danger">Excluir</button>
+          </form>
+        </div>
+        {% endif %}
       </div>
-
-      {% if session.get('usuarioLogado') %}
-      <div class="card-actions">
-        <a href="{{ url_for('jogos.editar_jogo', id=jogo.id) }}" class="btn btn-warning" style="flex:1;">Editar</a>
-        <form action="{{ url_for('jogos.excluir_jogo', id=jogo.id) }}" method="post" style="flex:1;">
-          <button type="submit" class="btn btn-danger" style="width:100%;">Excluir</button>
-        </form>
-      </div>
-      {% endif %}
-
     </div>
-    {% else %}
+
+    {# ── GRID DOS DEMAIS JOGOS ──────────────────────────────── #}
+    {% if jogos|length > 1 %}
+    <div class="game-grid stagger" style="margin-top: 28px;">
+      {% for jogo in jogos[1:] %}
+      <div class="card">
+        <div class="card-img-wrap">
+          <img src="/{{ jogo.imagem }}" alt="{{ jogo.nome }}">
+          <div class="card-tags">
+            {% if jogo.tag_lancamento %}<span class="tag tag-green">🚀 Lançamento</span>{% endif %}
+            {% if jogo.tag_destaque  %}<span class="tag tag-purple">⭐ Destaque</span>{% endif %}
+            {% if jogo.tag_promocao  %}<span class="tag tag-yellow">🔥 Promoção</span>{% endif %}
+          </div>
+
+          {# Overlay de hover com sinopse #}
+          <div class="card-hover-overlay">
+            <p class="card-hover-sinopse">{{ jogo.sinopse }}</p>
+            {% if session.get('usuarioLogado') %}
+            <div class="card-hover-actions">
+              <a href="{{ url_for('jogos.editar_jogo', id=jogo.id) }}" class="btn btn-warning">Editar</a>
+              <form action="{{ url_for('jogos.excluir_jogo', id=jogo.id) }}" method="post">
+                <button type="submit" class="btn btn-danger">Excluir</button>
+              </form>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="card-title">{{ jogo.nome }}</div>
+          <div class="card-pills">
+            <span class="card-pill"><strong>Dev</strong>{{ jogo.desenvolvedora }}</span>
+            <span class="card-pill"><strong>Data</strong>{{ jogo.dataLancamento }}</span>
+            <span class="card-pill"><strong>Gênero</strong>{{ jogo.genero }}</span>
+            <span class="card-pill"><strong>Plataformas</strong>{{ jogo.plataformas }}</span>
+            <span class="card-pill"><strong>Cat.</strong>{{ jogo.categoria_nome }}</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+  {% else %}
     <div class="empty-state">
       <p>Nenhum jogo cadastrado ainda.</p>
     </div>
-    {% endfor %}
-  </div>
+  {% endif %}
 
 </div>
 {% endblock %}
