@@ -48,4 +48,4 @@ playbase/
 
 
 
-<p align="center">Feito com ❤️ por <a href="https://github.com/lucas-canovas">Lucas Canovas</a> e <a href="https://github.com/gabrielspl">Lucas Canovas</a></p>
+<p align="center">Feito com ❤️ por <a href="https://github.com/lucas-canovas">Lucas Canovas</a> e <a href="https://github.com/gabrielspl">Gabriel Souza</a></p>
