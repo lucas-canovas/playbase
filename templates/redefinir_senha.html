@@ -18,7 +18,7 @@
       Escolha uma nova senha para sua conta.
     </p>
 
-    <form action="{{ url_for('jogos.redefinir_senha', token=token) }}" method="POST">
+    <form action="{{ url_for('usuarios.redefinir_senha', token=token) }}" method="POST">
       <div class="field-group">
         <label>Nova senha</label>
         <input type="password" name="senha" placeholder="Mínimo 6 caracteres" required>

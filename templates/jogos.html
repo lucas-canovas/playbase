@@ -1,6 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Jogos — PlayBase{% endblock %}
 
+{% block head %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wght@700;800&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+{% endblock %}
+
 {% block content %}
 <div class="main-content">
 
@@ -19,79 +26,120 @@
 
   {% if jogos %}
 
-    {# ── CARD DESTAQUE (primeiro jogo) ─────────────────────── #}
-    {% set destaque = jogos[0] %}
+    {# ── CARD DESTAQUE #}
+    {% set d = jogos[0] %}
     <div class="card-hero anim-fade-up">
       <div class="card-hero-img">
-        <img src="/{{ destaque.imagem }}" alt="{{ destaque.nome }}">
+        <img src="/{{ d.imagem }}" alt="{{ d.nome }}">
         <div class="card-hero-overlay"></div>
         <div class="card-tags">
-          {% if destaque.tag_lancamento %}<span class="tag tag-green">🚀 Lançamento</span>{% endif %}
-          {% if destaque.tag_destaque  %}<span class="tag tag-purple">⭐ Destaque</span>{% endif %}
-          {% if destaque.tag_promocao  %}<span class="tag tag-yellow">🔥 Promoção</span>{% endif %}
+          {% if d.tag_lancamento %}<span class="tag tag-green">🚀 Lançamento</span>{% endif %}
+          {% if d.tag_destaque  %}<span class="tag tag-purple">⭐ Destaque</span>{% endif %}
+          {% if d.tag_promocao  %}<span class="tag tag-yellow">🔥 Promoção</span>{% endif %}
         </div>
       </div>
       <div class="card-hero-body">
         <div class="card-hero-label">Em Destaque</div>
-        <div class="card-hero-title">{{ destaque.nome }}</div>
+        <div class="card-hero-title">{{ d.nome }}</div>
         <div class="card-hero-meta">
-          <span>{{ destaque.desenvolvedora }}</span>
+          <span>{{ d.nome_desenvolvedoras() }}</span>
           <span class="card-hero-dot">·</span>
-          <span>{{ destaque.genero }}</span>
+          <span>{{ d.genero }}</span>
           <span class="card-hero-dot">·</span>
-          <span>{{ destaque.dataLancamento }}</span>
+          <span>{{ d.dataLancamento }}</span>
         </div>
-        <p class="card-hero-sinopse">{{ destaque.sinopse }}</p>
+        <p class="card-hero-sinopse">{{ d.sinopse }}</p>
         <div class="card-hero-pills">
-          <span class="card-pill"><strong>Plataformas</strong>{{ destaque.plataformas }}</span>
-          <span class="card-pill"><strong>Cat.</strong>{{ destaque.categoria_nome }}</span>
+          <span class="card-pill"><strong>Plataformas</strong>{{ d.plataformas }}</span>
+          <span class="card-pill"><strong>Cat.</strong>{{ d.categoria_nome }}</span>
         </div>
-        {% if session.get('usuarioLogado') %}
         <div class="card-hero-actions">
-          <a href="{{ url_for('jogos.editar_jogo', id=destaque.id) }}" class="btn btn-warning">Editar</a>
-          <form action="{{ url_for('jogos.excluir_jogo', id=destaque.id) }}" method="post">
+          <button class="btn-comments open-modal"
+            data-id="{{ d.id }}"
+            data-nome="{{ d.nome }}"
+            data-img="{{ d.imagem or '' }}"
+            data-genero="{{ d.genero }}"
+            data-data="{{ d.dataLancamento }}"
+            data-devs="{{ d.nome_desenvolvedoras() }}"
+            data-sinopse="{{ d.sinopse }}"
+            data-plataformas="{{ d.plataformas }}"
+            data-cat="{{ d.categoria_nome }}"
+            data-lanc="{{ '1' if d.tag_lancamento else '' }}"
+            data-dest="{{ '1' if d.tag_destaque else '' }}"
+            data-promo="{{ '1' if d.tag_promocao else '' }}"
+            data-tipo="{{ d.tipo() }}"
+            data-duracao="{{ d.duracao_media if d.tipo() == 'SinglePlayer' else '' }}"
+            data-maxjogadores="{{ d.max_jogadores if d.tipo() == 'Multiplayer' else '' }}"
+            data-modoonline="{{ d.modo_online if d.tipo() == 'Multiplayer' else '' }}"
+            data-status="{{ d.status }}"
+            data-edit-url="{{ url_for('jogos.editar_jogo', id=d.id) }}"
+            data-del-url="{{ url_for('jogos.excluir_jogo', id=d.id) }}">
+            <span class="material-symbols-outlined" style="font-size:15px">chat</span> COMENTÁRIOS
+          </button>
+          {% if session.get('usuarioLogado') %}
+          <a href="{{ url_for('jogos.editar_jogo', id=d.id) }}" class="btn btn-warning">Editar</a>
+          <form action="{{ url_for('jogos.excluir_jogo', id=d.id) }}" method="post">
             <button type="submit" class="btn btn-danger">Excluir</button>
           </form>
+          {% endif %}
         </div>
-        {% endif %}
       </div>
     </div>
 
-    {# ── GRID DOS DEMAIS JOGOS ──────────────────────────────── #}
+    {# ── GRID #}
     {% if jogos|length > 1 %}
     <div class="game-grid stagger" style="margin-top: 28px;">
-      {% for jogo in jogos[1:] %}
+      {% for j in jogos[1:] %}
       <div class="card">
         <div class="card-img-wrap">
-          <img src="/{{ jogo.imagem }}" alt="{{ jogo.nome }}">
+          <img src="/{{ j.imagem }}" alt="{{ j.nome }}">
           <div class="card-tags">
-            {% if jogo.tag_lancamento %}<span class="tag tag-green">🚀 Lançamento</span>{% endif %}
-            {% if jogo.tag_destaque  %}<span class="tag tag-purple">⭐ Destaque</span>{% endif %}
-            {% if jogo.tag_promocao  %}<span class="tag tag-yellow">🔥 Promoção</span>{% endif %}
+            {% if j.tag_lancamento %}<span class="tag tag-green">🚀 Lançamento</span>{% endif %}
+            {% if j.tag_destaque  %}<span class="tag tag-purple">⭐ Destaque</span>{% endif %}
+            {% if j.tag_promocao  %}<span class="tag tag-yellow">🔥 Promoção</span>{% endif %}
           </div>
-
-          {# Overlay de hover com sinopse #}
           <div class="card-hover-overlay">
-            <p class="card-hover-sinopse">{{ jogo.sinopse }}</p>
-            {% if session.get('usuarioLogado') %}
+            <p class="card-hover-sinopse">{{ j.sinopse }}</p>
             <div class="card-hover-actions">
-              <a href="{{ url_for('jogos.editar_jogo', id=jogo.id) }}" class="btn btn-warning">Editar</a>
-              <form action="{{ url_for('jogos.excluir_jogo', id=jogo.id) }}" method="post">
+              <button class="btn-comments-small open-modal"
+                data-id="{{ j.id }}"
+                data-nome="{{ j.nome }}"
+                data-img="{{ j.imagem or '' }}"
+                data-genero="{{ j.genero }}"
+                data-data="{{ j.dataLancamento }}"
+                data-devs="{{ j.nome_desenvolvedoras() }}"
+                data-sinopse="{{ j.sinopse }}"
+                data-plataformas="{{ j.plataformas }}"
+                data-cat="{{ j.categoria_nome }}"
+                data-lanc="{{ '1' if j.tag_lancamento else '' }}"
+                data-dest="{{ '1' if j.tag_destaque else '' }}"
+                data-promo="{{ '1' if j.tag_promocao else '' }}"
+                data-tipo="{{ j.tipo() }}"
+                data-duracao="{{ j.duracao_media if j.tipo() == 'SinglePlayer' else '' }}"
+                data-maxjogadores="{{ j.max_jogadores if j.tipo() == 'Multiplayer' else '' }}"
+                data-modoonline="{{ j.modo_online if j.tipo() == 'Multiplayer' else '' }}"
+                data-status="{{ j.status }}"
+                data-edit-url="{{ url_for('jogos.editar_jogo', id=j.id) }}"
+                data-del-url="{{ url_for('jogos.excluir_jogo', id=j.id) }}">
+                <span class="material-symbols-outlined" style="font-size:12px">chat</span> COMENTÁRIOS
+              </button>
+              {% if session.get('usuarioLogado') %}
+              <a href="{{ url_for('jogos.editar_jogo', id=j.id) }}" class="btn btn-warning">Editar</a>
+              <form action="{{ url_for('jogos.excluir_jogo', id=j.id) }}" method="post">
                 <button type="submit" class="btn btn-danger">Excluir</button>
               </form>
+              {% endif %}
             </div>
-            {% endif %}
           </div>
         </div>
-
         <div class="card-body">
-          <div class="card-title">{{ jogo.nome }}</div>
+          <div class="card-title">{{ j.nome }}</div>
           <div class="card-pills">
-            <span class="card-pill"><strong>Dev</strong>{{ jogo.desenvolvedora }}</span>
-            <span class="card-pill"><strong>Data</strong>{{ jogo.dataLancamento }}</span>
-            <span class="card-pill"><strong>Gênero</strong>{{ jogo.genero }}</span>
-            <span class="card-pill"><strong>Plataformas</strong>{{ jogo.plataformas }}</span>
-            <span class="card-pill"><strong>Cat.</strong>{{ jogo.categoria_nome }}</span>
+            <span class="card-pill"><strong>Dev</strong>{{ j.nome_desenvolvedoras() }}</span>
+            <span class="card-pill"><strong>Data</strong>{{ j.dataLancamento }}</span>
+            <span class="card-pill"><strong>Gênero</strong>{{ j.genero }}</span>
+            <span class="card-pill"><strong>Plataformas</strong>{{ j.plataformas }}</span>
+            <span class="card-pill"><strong>Cat.</strong>{{ j.categoria_nome }}</span>
           </div>
         </div>
       </div>
@@ -100,10 +148,259 @@
     {% endif %}
 
   {% else %}
-    <div class="empty-state">
-      <p>Nenhum jogo cadastrado ainda.</p>
-    </div>
+    <div class="empty-state"><p>Nenhum jogo cadastrado ainda.</p></div>
   {% endif %}
 
 </div>
+
+{# ══ MODAL NEON PROTOCOL ══ #}
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-np" role="dialog" aria-modal="true">
+
+    <button class="modal-np-close" id="btnFecharModal" aria-label="Fechar">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+
+    {# Left: game info #}
+    <section class="modal-np-left">
+      <div class="modal-np-hero">
+        <img id="modal-img" src="" alt="">
+        <div class="modal-np-hero-gradient"></div>
+        <div class="modal-np-tags" id="modal-tags"></div>
+      </div>
+      <div class="modal-np-info">
+        <div>
+          <h2 class="modal-np-title" id="modal-title"></h2>
+          <div class="modal-np-meta" id="modal-meta" style="margin-top:12px;"></div>
+        </div>
+        <div class="modal-np-chips" id="modal-chips"></div>
+        <p class="modal-np-sinopse" id="modal-sinopse"></p>
+        <div class="modal-np-actions" id="modal-actions"></div>
+      </div>
+    </section>
+
+    {# Right: comments #}
+    <section class="modal-np-right">
+      <div class="modal-np-comments-header">
+        <h3 class="modal-np-comments-title">
+          Comentários
+          <span class="modal-np-count" id="modal-count">0</span>
+        </h3>
+      </div>
+
+      {# Single scrollable list wrapper; inner blocks shown/hidden by JS #}
+      <div class="modal-np-list" id="modal-np-list-wrapper">
+        {% for jogo in jogos %}
+        {% set lista = comentarios_por_jogo.get(jogo.id, []) %}
+        <div class="comentarios-bloco" id="comentarios-jogo-{{ jogo.id }}" style="display:none;">
+          {% if lista %}
+            {% for c in lista %}
+            <div class="modal-np-comment" id="comentario-{{ c.id }}">
+              <img src="/{{ c.usuario_foto }}" alt="{{ c.usuario_nome }}" class="modal-np-comment-avatar"
+                   onerror="this.onerror=null; this.src='/static/uploads/usuarios/default.png'">
+              <div class="modal-np-comment-body">
+                <div class="modal-np-comment-meta">
+                  <span class="modal-np-comment-author">{{ c.usuario_nome }}</span>
+                  <span class="modal-np-comment-date">{{ c.criado_em.strftime('%d/%m/%Y %H:%M') if c.criado_em else '' }}</span>
+                  {% if session.get('usuarioLogadoEmail') == c.usuario_email or session.get('tipo') == 1 %}
+                  <div style="margin-left:auto; display:flex; gap:6px;">
+                    <button class="btn-np-action" onclick="iniciarEdicao({{ c.id }})" type="button">
+                      <span class="material-symbols-outlined">edit</span>
+                    </button>
+                    <form action="{{ url_for('comentarios.excluir', comentario_id=c.id) }}" method="post" style="display:inline;">
+                      <button type="submit" class="btn-np-action danger" onclick="return confirm('Excluir este comentário?')">
+                        <span class="material-symbols-outlined">delete</span>
+                      </button>
+                    </form>
+                  </div>
+                  {% endif %}
+                </div>
+                <p class="modal-np-comment-text" id="texto-{{ c.id }}">{{ c.texto }}</p>
+                {% if session.get('usuarioLogadoEmail') == c.usuario_email or session.get('tipo') == 1 %}
+                <div class="modal-np-edit-area" id="edit-{{ c.id }}">
+                  <form action="{{ url_for('comentarios.editar', comentario_id=c.id) }}" method="post">
+                    <textarea name="texto" id="edit-ta-{{ c.id }}">{{ c.texto }}</textarea>
+                    <div class="modal-np-edit-btns">
+                      <button type="button" class="btn-np-tiny btn-np-cancel" onclick="cancelarEdicao({{ c.id }})">Cancelar</button>
+                      <button type="submit" class="btn-np-tiny btn-np-save">Salvar</button>
+                    </div>
+                  </form>
+                </div>
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p class="modal-np-empty">Sem comentários ainda. Seja o primeiro!</p>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="modal-np-input-area" id="modal-input-area">
+        {% if session.get('usuarioLogado') %}
+        <form id="form-comentario" action="" method="post">
+          <div class="modal-np-textarea-wrap">
+            <textarea name="texto" id="npCommentText" placeholder="Escrever um comentário..." required></textarea>
+          </div>
+          <div class="modal-np-input-footer">
+            <button type="submit" class="btn-np-post">Postar</button>
+          </div>
+        </form>
+        {% else %}
+        <p class="modal-np-login-hint">
+          <a href="{{ url_for('usuarios.login') }}">Faça login</a> para comentar.
+        </p>
+        {% endif %}
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<div class="np-glow" id="npGlow"></div>
+
+{# URL base para adicionar comentários #}
+<script>
+  const LOGIN_URL = "{{ url_for('usuarios.login') }}";
+  let jogoAtualId = null;
+
+  // Cursor glow
+  const glow = document.getElementById('npGlow');
+  document.addEventListener('mousemove', e => {
+    glow.style.left = e.clientX + 'px';
+    glow.style.top  = e.clientY + 'px';
+  });
+
+  // ── Tilt + Shine — roda após o DOM estar completo 
+  // tilt.js carregado via base.html
+
+  document.querySelectorAll('.open-modal').forEach(btn => {
+    btn.addEventListener('click', () => abrirModal(btn.dataset));
+  });
+
+  document.getElementById('btnFecharModal').addEventListener('click', fecharModal);
+  document.getElementById('modalOverlay').addEventListener('click', e => {
+    if (e.target === document.getElementById('modalOverlay')) fecharModal();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharModal(); });
+
+  function abrirModal(ds) {
+    jogoAtualId = ds.id;
+
+    // Image
+    const img = document.getElementById('modal-img');
+    img.src = ds.img ? '/' + ds.img : '';
+    img.alt = ds.nome;
+
+    // Tags
+    const tagsEl = document.getElementById('modal-tags');
+    tagsEl.innerHTML = '';
+    if (ds.lanc)  tagsEl.innerHTML += `<span class="modal-np-tag modal-np-tag-green">🚀 Lançamento</span>`;
+    if (ds.dest)  tagsEl.innerHTML += `<span class="modal-np-tag modal-np-tag-purple">⭐ Destaque</span>`;
+    if (ds.promo) tagsEl.innerHTML += `<span class="modal-np-tag modal-np-tag-yellow">🔥 Promoção</span>`;
+
+    // Title
+    document.getElementById('modal-title').textContent = ds.nome;
+
+    // Meta
+    let tipoExtra = '';
+    if (ds.tipo === 'SinglePlayer' && ds.duracao) {
+      tipoExtra = `<div class="modal-np-meta-item">
+        <span class="modal-np-meta-label">⏱ Duração Média</span>
+        <span class="modal-np-meta-value">${escH(ds.duracao)}h</span>
+      </div>`;
+    } else if (ds.tipo === 'Multiplayer') {
+      if (ds.maxjogadores) tipoExtra += `<div class="modal-np-meta-item">
+        <span class="modal-np-meta-label">👥 Máx. Jogadores</span>
+        <span class="modal-np-meta-value">${escH(ds.maxjogadores)}</span>
+      </div>`;
+      if (ds.modoonline) tipoExtra += `<div class="modal-np-meta-item">
+        <span class="modal-np-meta-label">🌐 Modo Online</span>
+        <span class="modal-np-meta-value">${escH(ds.modoonline)}</span>
+      </div>`;
+    }
+    const tipoBadge = ds.tipo ? `<span class="modal-np-tipo-badge modal-np-tipo-${ds.tipo.toLowerCase()}">${ds.tipo === 'SinglePlayer' ? '🎮 Single Player' : '🕹️ Multiplayer'}</span>` : '';
+    const statusBadge = ds.status ? `<span class="modal-np-status-badge modal-np-status-${ds.status}">${ds.status.charAt(0).toUpperCase() + ds.status.slice(1)}</span>` : '';
+    document.getElementById('modal-meta').innerHTML = `
+      <div class="modal-np-badges-row">${tipoBadge}${statusBadge}</div>
+      <div class="modal-np-meta-item">
+        <span class="modal-np-meta-label">Developer</span>
+        <span class="modal-np-meta-value">${escH(ds.devs)}</span>
+      </div>
+      <div class="modal-np-meta-item">
+        <span class="modal-np-meta-label">Gênero</span>
+        <span class="modal-np-meta-value">${escH(ds.genero)}</span>
+      </div>
+      <div class="modal-np-meta-item">
+        <span class="modal-np-meta-label">Release</span>
+        <span class="modal-np-meta-value">${escH(ds.data)}</span>
+      </div>
+      ${tipoExtra}`;
+
+    // Chips
+    const chips = [...(ds.plataformas||'').split(',').map(s=>s.trim()), ds.cat].filter(Boolean);
+    document.getElementById('modal-chips').innerHTML =
+      chips.map(c => `<span class="modal-np-chip">${escH(c)}</span>`).join('');
+
+    // Sinopse
+    document.getElementById('modal-sinopse').textContent = ds.sinopse;
+
+    // Actions (edit/delete for logged in users)
+    const actEl = document.getElementById('modal-actions');
+    {% if session.get('usuarioLogado') %}
+    actEl.innerHTML = `
+      <a href="${escH(ds.editUrl)}" class="modal-np-btn modal-np-btn-edit">Editar</a>
+      <form action="${escH(ds.delUrl)}" method="post" style="flex:1;display:flex;">
+        <button type="submit" class="modal-np-btn modal-np-btn-delete" style="width:100%">Excluir</button>
+      </form>`;
+    {% else %}
+    actEl.innerHTML = '';
+    {% endif %}
+
+    // Show correct comment block and hide others
+    document.querySelectorAll('.comentarios-bloco').forEach(el => el.style.display = 'none');
+    const bloco = document.getElementById('comentarios-jogo-' + jogoAtualId);
+    if (bloco) {
+      bloco.style.display = 'flex';
+      bloco.style.flexDirection = 'column';
+      bloco.style.gap = '16px';
+      const count = bloco.querySelectorAll('.modal-np-comment').length;
+      document.getElementById('modal-count').textContent = count;
+    } else {
+      document.getElementById('modal-count').textContent = '0';
+    }
+
+    // Set form action for new comment
+    const form = document.getElementById('form-comentario');
+    if (form) form.action = `/jogos/${jogoAtualId}/comentarios`;
+
+    document.getElementById('modalOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function fecharModal() {
+    document.getElementById('modalOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+    jogoAtualId = null;
+  }
+
+  function iniciarEdicao(id) {
+    document.getElementById(`texto-${id}`).classList.add('editing');
+    const area = document.getElementById(`edit-${id}`);
+    area.classList.add('active');
+    const ta = document.getElementById(`edit-ta-${id}`);
+    ta.focus();
+    ta.selectionStart = ta.selectionEnd = ta.value.length;
+  }
+
+  function cancelarEdicao(id) {
+    document.getElementById(`texto-${id}`).classList.remove('editing');
+    document.getElementById(`edit-${id}`).classList.remove('active');
+  }
+
+  function escH(s) {
+    return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+</script>
 {% endblock %}

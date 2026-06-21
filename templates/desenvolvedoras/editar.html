@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card shadow-sm p-4">
+  <h3>Editar Desenvolvedora: {{ desenvolvedora.nome }}</h3>
+  <hr />
+  <form method="POST">
+    <div class="mb-3">
+      <label class="form-label">Nome da Desenvolvedora</label>
+      <input type="text" name="nome" class="form-control" value="{{ desenvolvedora.nome }}" />
+    </div>
+    <button type="submit" class="btn btn-primary w-100">Atualizar Desenvolvedora</button>
+  </form>
+</div>
+{% endblock %}

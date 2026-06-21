@@ -1,17 +1,47 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-br" class="no-js">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>document.documentElement.classList.remove('no-js');</script>
   <title>{% block title %}PlayBase{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   {% block head %}{% endblock %}
+  <style>
+    #canvas-background {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    body > *:not(#canvas-background):not(.modal-overlay):not(.np-glow) {
+      position: relative;
+      z-index: 1;
+    }
+    
+    /* Alinhamento auxiliar para garantir que o logo e o texto fiquem alinhados */
+    .navbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+  </style>
 </head>
 <body>
 
+  <canvas id="canvas-background"></canvas>
+
   <nav class="navbar">
     <a href="{{ url_for('jogos.listar_jogos') }}" class="navbar-brand">
-      <img src="/static/uploads/jogos/Copilot_20260408_155246-removebg-preview.png" alt="Logo">
+      <svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 5H24C28.4183 5 32 8.58172 32 13C32 17.4183 28.4183 21 24 21H10V5Z" stroke="#00FF66" stroke-width="2.5" stroke-linecap="square"/>
+        <path d="M10 21H26C30.4183 21 34 24.5817 34 29C34 33.4183 30.4183 37 26 37H10V21Z" stroke="#00FF66" stroke-width="2.5" stroke-linecap="square"/>
+        <path d="M10 5V37" stroke="#00FF66" stroke-width="2.5" stroke-linecap="square"/>
+        <path d="M17 14L22 18L17 22V14Z" fill="#e2e2e2"/>
+      </svg>
       PLAYBASE
     </a>
 
@@ -20,8 +50,10 @@
       {% if session.get('usuarioLogado') %}
         <a href="{{ url_for('jogos.cadastrar_jogo') }}">+ Jogo</a>
         {% if session.get('tipo') == 1 %}
-          <a href="{{ url_for('jogos.listar_categorias') }}">Categorias</a>
-          <a href="{{ url_for('jogos.listar_usuarios') }}">Usuários</a>
+          <a href="{{ url_for('jogos.moderacao') }}">Moderação</a>
+          <a href="{{ url_for('categorias.listar_categorias') }}">Categorias</a>
+          <a href="{{ url_for('desenvolvedoras.listar_desenvolvedoras') }}">Desenvolvedoras</a>
+          <a href="{{ url_for('usuarios.listar_usuarios') }}">Usuários</a>
         {% endif %}
         <a href="{{ url_for('jogos.contato') }}">Contato</a>
       {% endif %}
@@ -33,11 +65,11 @@
         {% if session.get('fotoUsuario') %}
           <img src="/{{ session['fotoUsuario'] }}" alt="Foto" class="navbar-avatar">
         {% endif %}
-        <a href="{{ url_for('jogos.perfil') }}">Perfil</a>
-        <a href="{{ url_for('jogos.logout') }}">Sair</a>
+        <a href="{{ url_for('usuarios.perfil') }}">Perfil</a>
+        <a href="{{ url_for('usuarios.logout') }}">Sair</a>
       {% else %}
-        <a href="{{ url_for('jogos.login') }}">Login</a>
-        <a href="{{ url_for('jogos.cadastro_usuario') }}">Cadastro</a>
+        <a href="{{ url_for('usuarios.login') }}">Login</a>
+        <a href="{{ url_for('usuarios.cadastro_usuario') }}">Cadastro</a>
       {% endif %}
     </div>
   </nav>
@@ -51,14 +83,17 @@
       {% if session.get('usuarioLogado') %}
         <a href="{{ url_for('jogos.cadastrar_jogo') }}">Cadastrar</a>
         <a href="{{ url_for('jogos.contato') }}">Contato</a>
-        <a href="{{ url_for('jogos.perfil') }}">Perfil</a>
+        <a href="{{ url_for('usuarios.perfil') }}">Perfil</a>
       {% else %}
-        <a href="{{ url_for('jogos.login') }}">Login</a>
-        <a href="{{ url_for('jogos.cadastro_usuario') }}">Cadastro</a>
+        <a href="{{ url_for('usuarios.login') }}">Login</a>
+        <a href="{{ url_for('usuarios.cadastro_usuario') }}">Cadastro</a>
       {% endif %}
     </div>
     <span class="footer-copy">© 2026 PlayBase. Todos os direitos reservados.</span>
   </footer>
 
+  <script src="{{ url_for('static', filename='js/tilt.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/particles-bg.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/animations.js') }}"></script>
 </body>
 </html>

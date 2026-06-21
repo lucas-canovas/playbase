@@ -14,7 +14,7 @@
       {% endif %}
     {% endwith %}
 
-    <form action="{{ url_for('jogos.login') }}" method="POST">
+    <form action="{{ url_for('usuarios.login') }}" method="POST">
       <div class="field-group">
         <label>E-mail</label>
         <input type="email" name="email" placeholder="seu@email.com" required>
@@ -24,11 +24,11 @@
         <input type="password" name="senha" placeholder="••••••••" required>
       </div>
       <button type="submit" class="btn-submit">Entrar</button>
-      <p class="auth-link" style="margin-top:4px;"><a href="{{ url_for('jogos.esqueci_senha') }}">Esqueci minha senha</a></p>
+      <p class="auth-link" style="margin-top:4px;"><a href="{{ url_for('usuarios.esqueci_senha') }}">Esqueci minha senha</a></p>
     </form>
 
     <div class="divider"></div>
-    <p class="auth-link">Não tem conta? <a href="{{ url_for('jogos.cadastro_usuario') }}">Cadastre-se</a></p>
+    <p class="auth-link">Não tem conta? <a href="{{ url_for('usuarios.cadastro_usuario') }}">Cadastre-se</a></p>
   </div>
 </div>
 {% endblock %}
