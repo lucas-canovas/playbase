@@ -2,7 +2,7 @@
 
 > Descubra, catalogue e explore o universo dos jogos. A plataforma definitiva para gamers que levam seus games a sério.
 
-**Demo ao vivo:** [playbase-w1kw.vercel.app](https://playbase-w1kw.vercel.app)
+
 
 ---
 
