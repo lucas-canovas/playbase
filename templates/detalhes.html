@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{{ jogo.nome }} — PlayBase{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="game-detail-header" style="display:flex; gap:40px; align-items:center; margin-bottom:40px;">
+        <img src="{{ jogo.imagem }}" alt="{{ jogo.nome }}" style="width:300px; height:400px; object-fit:cover; border-radius:15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+        <div>
+            <h1 style="font-size:48px; margin:0; color:var(--text);">{{ jogo.nome }}</h1>
+            <p style="color:var(--text-muted); font-size:20px; margin:10px 0;">
+                {{ jogo.dataLancamento }} | {{ jogo.genero }} | {{ jogo.categoria_nome }}
+            </p>
+            <div class="tags-group" style="margin-bottom:20px;">
+                {% if jogo.tag_lancamento %}<span class="tag" style="color:#00FF66;">🚀 Lançamento</span>{% endif %}
+                {% if jogo.tag_destaque %}<span class="tag" style="color:#C77DFF;">⭐ Destaque</span>{% endif %}
+                {% if jogo.tag_promocao %}<span class="tag" style="color:#ffd166;">🔥 Promoção</span>{% endif %}
+            </div>
+            <div style="display:flex; gap:10px;">
+                <a href="{{ url_for('jogos.editar_jogo', id=jogo.id) }}" class="btn-submit" style="text-decoration:none; background:var(--surface-2); color:var(--text); font-size:14px; padding:8px 16px;">Editar Jogo</a>
+                <a href="{{ url_for('jogos.listar_jogos') }}" class="btn-submit" style="text-decoration:none; font-size:14px; padding:8px 16px;">Voltar</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-info-panel" style="background:var(--surface-2); border:1px solid var(--border); border-radius:15px; padding:30px; margin-bottom:40px;">
+        <h3 style="color:var(--text); margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:10px;">Informações Detalhadas</h3>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px; color:var(--text);">
+            <div>
+                <p><strong>Plataformas:</strong> {{ jogo.plataformas }}</p>
+                <p><strong>Tipo:</strong> {{ jogo.tipo() }}</p>
+                {% if jogo.tipo() == 'Single Player' %}
+                <p><strong>Duração Média:</strong> {{ jogo.duracao_media }} horas</p>
+                {% elif jogo.tipo() == 'Multiplayer' %}
+                <p><strong>Máximo de Jogadores:</strong> {{ jogo.max_jogadores }}</p>
+                <p><strong>Modo Online:</strong> {{ jogo.modo_online }}</p>
+                {% endif %}
+            </div>
+            <div>
+                <p><strong>Desenvolvedoras:</strong> {{ jogo.nome_desenvolvedoras() }}</p>
+                <p><strong>Status:</strong> {{ jogo.status }}</p>
+            </div>
+        </div>
+        <div style="margin-top:20px;">
+            <p><strong>Sinopse:</strong></p>
+            <p style="color:var(--text-muted); line-height:1.6;">{{ jogo.sinopse }}</p>
+        </div>
+    </div>
+
+    <div class="comments-section">
+        <h3 style="color:var(--text); margin-bottom:20px;">Comentários</h3>
+        <div id="comentarios-container" style="display:flex; flex-direction:column; gap:15px;">
+            {% for c in comentarios %}
+            <div class="comment-item" style="background:var(--surface-2); padding:15px; border-radius:12px; border:1px solid var(--border);">
+                <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
+                    <img src="{{ c.usuario_foto }}" style="width:30px; height:30px; border-radius:50%; object-fit:cover;">
+                    <strong style="color:var(--text);">{{ c.usuario_nome }}</strong>
+                    <small style="color:var(--text-muted); margin-left:auto;">{{ c.criado_em }}</small>
+                </div>
+                <p style="color:var(--text-muted); margin:0;">{{ c.texto }}</p>
+
+                {% if session.get('usuarioLogadoEmail') == c.usuario_email or session.get('tipo') == 1 %}
+                <div style="display:flex; gap:10px; margin-top:10px;">
+                    <form action="{{ url_for('comentarios.editar', comentario_id=c.id) }}" method="post" style="display:inline;">
+                        <input type="text" name="texto" value="{{ c.texto }}" style="background:var(--surface-1); color:var(--text); border:1px solid var(--border); border-radius:4px; padding:4px 8px; font-size:12px;">
+                        <button type="submit" class="btn-submit" style="padding:4px 8px; font-size:12px; width:auto;">Salvar</button>
+                    </form>
+                    <form action="{{ url_for('comentarios.excluir', comentario_id=c.id) }}" method="post" style="display:inline;">
+                        <button type="submit" class="btn-submit" style="padding:4px 8px; font-size:12px; width:auto; background:#ff4d4d; color:#fff;">Excluir</button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
+            <p style="color:var(--text-muted);">Nenhum comentário ainda. Seja o primeiro!</p>
+            {% endfor %}
+        </div>
+
+        {% if session.get('usuarioLogado') %}
+        <div class="comment-form" style="margin-top:30px; background:var(--surface-2); padding:20px; border-radius:12px; border:1px solid var(--border);">
+            <form action="{{ url_for('comentarios.adicionar', jogo_id=jogo.id) }}" method="post">
+                <textarea name="texto" placeholder="Deixe seu comentário..." style="width:100%; background:var(--surface-1); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:10px;" required></textarea>
+                <button type="submit" class="btn-submit" style="width:auto; padding:10px 30px;">Enviar Comentário</button>
+            </form>
+        </div>
+        {% else %}
+        <div class="comment-form" style="margin-top:30px; background:var(--surface-2); padding:20px; border-radius:12px; border:1px solid var(--border); text-align:center;">
+            <p style="color:var(--text-muted);">Você precisa estar <a href="{{ url_for('usuarios.login') }}" style="color:var(--text);">logado</a> para comentar.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
