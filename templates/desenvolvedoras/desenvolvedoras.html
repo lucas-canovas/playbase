@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Desenvolvedoras — PlayBase{% endblock %}
+
+{% block content %}
+<div class="main-content medium">
+
+  <h1 class="section-title">🏢 Desenvolvedoras</h1>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}" style="margin-bottom:16px;">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% if session.get('tipo') == 1 %}
+  <div class="form-panel" style="margin-bottom:32px;">
+    <h2 style="font-size:1.1rem; text-align:left;">Nova desenvolvedora</h2>
+    <form method="POST" action="{{ url_for('desenvolvedoras.cadastrar_desenvolvedora') }}" style="display:flex; gap:10px; align-items:flex-end;">
+      <div class="field-group" style="flex:1;">
+        <label>Nome</label>
+        <input type="text" name="nome" placeholder="ex: Rockstar Games, Sony, EA..." required>
+      </div>
+      <button type="submit" class="btn-submit" style="margin-top:0; align-self:flex-end;">Adicionar</button>
+    </form>
+  </div>
+  {% endif %}
+
+  <div class="category-list">
+    {% for d in desenvolvedoras %}
+    <div class="category-item">
+      <span class="category-name">{{ d.nome }}</span>
+
+      {% if session.get('tipo') == 1 %}
+      <div class="category-edit-form">
+        <form method="POST" action="{{ url_for('desenvolvedoras.editar_desenvolvedora', id=d.id) }}" style="display:flex; gap:8px; align-items:center;">
+          <input type="text" name="nome" value="{{ d.nome }}" required>
+          <button type="submit" class="btn btn-warning">Editar</button>
+        </form>
+        <form method="POST" action="{{ url_for('desenvolvedoras.excluir_desenvolvedora', id=d.id) }}" onsubmit="return confirm('Excluir a desenvolvedora {{ d.nome }}?');">
+          <button type="submit" class="btn btn-danger">Excluir</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+    {% else %}
+    <p class="alert alert-info">Nenhuma desenvolvedora cadastrada.</p>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

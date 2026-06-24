@@ -20,12 +20,16 @@
         <input type="text" name="nome" value="{{ jogo.nome }}" required>
       </div>
       <div class="field-group">
-        <label>Desenvolvedora</label>
-        <input type="text" name="desenvolvedora" value="{{ jogo.desenvolvedora }}" required>
+        <label>Desenvolvedoras <small style="color:var(--text-muted);">(Ctrl/Cmd para selecionar mais de uma)</small></label>
+        <select name="desenvolvedora_ids" multiple size="5" style="background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px;width:100%;">
+          {% for d in desenvolvedoras %}
+            <option value="{{ d.id }}" {% if d in jogo.desenvolvedoras %}selected{% endif %}>{{ d.nome }}</option>
+          {% endfor %}
+        </select>
       </div>
       <div class="field-group">
         <label>Data de lançamento</label>
-        <input type="date" name="data" value="{{ jogo.data }}" required>
+        <input type="date" name="data" value="{{ jogo.dataLancamento }}" required>
       </div>
       <div class="field-group">
         <label>Gênero</label>
@@ -43,16 +47,54 @@
         <label>Categoria</label>
         <select name="categoria_id">
           {% for c in categorias %}
-            <option value="{{ c.id }}">{{ c.nome }}</option>
+            <option value="{{ c.id }}" {% if c.id == jogo.categoria_id %}selected{% endif %}>{{ c.nome }}</option>
           {% endfor %}
         </select>
       </div>
       <div class="field-group">
         <label>Imagem de capa</label>
         <input type="file" name="imagem">
+        {% if jogo.imagem %}
+          <small style="color:var(--text-muted);">Imagem atual: {{ jogo.imagem.split('/')[-1] }}</small>
+        {% endif %}
+      </div>
+
+      <div class="field-group">
+        <label>Tipo de Jogo</label>
+        <select name="tipo" id="tipo_jogo" onchange="updateFields()" required style="background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px;width:100%;">
+          <option value="SinglePlayer" {% if jogo.tipo() == 'Single Player' %}selected{% endif %}>Single Player</option>
+          <option value="Multiplayer" {% if jogo.tipo() == 'Multiplayer' %}selected{% endif %}>Multiplayer</option>
+        </select>
+      </div>
+
+      <div id="fields-singleplayer" class="dynamic-fields" style="display: {{ 'block' if jogo.tipo() == 'Single Player' else 'none' }};">
+        <div class="field-group">
+          <label>Duração Média (horas)</label>
+          <input type="number" name="duracao_media" value="{{ jogo.duracao_media | default('') }}">
+        </div>
+      </div>
+
+      <div id="fields-multiplayer" class="dynamic-fields" style="display: {{ 'block' if jogo.tipo() == 'Multiplayer' else 'none' }};">
+        <div class="field-group">
+          <label>Máximo de Jogadores</label>
+          <input type="number" name="max_jogadores" value="{{ jogo.max_jogadores | default('') }}">
+        </div>
+        <div class="field-group">
+          <label>Modo Online</label>
+          <input type="text" name="modo_online" value="{{ jogo.modo_online | default('') }}">
+        </div>
       </div>
 
       {% if session.get('tipo') == 1 %}
+      <div class="field-group">
+        <label>Status de Moderação</label>
+        <select name="status" style="background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:var(--r-sm);padding:8px;width:100%;">
+          <option value="pendente" {% if jogo.status == 'pendente' %}selected{% endif %}>Pendente</option>
+          <option value="aprovado" {% if jogo.status == 'aprovado' %}selected{% endif %}>Aprovado</option>
+          <option value="rejeitado" {% if jogo.status == 'rejeitado' %}selected{% endif %}>Rejeitado</option>
+        </select>
+      </div>
+
       <div class="tags-group">
         <span class="tags-label">🏷️ Tags (Admin)</span>
         <label class="tag-check">
@@ -80,4 +122,26 @@
     </form>
   </div>
 </div>
+
+<script>
+function updateFields() {
+    const tipo = document.getElementById('tipo_jogo').value;
+    document.getElementById('fields-singleplayer').style.display = (tipo === 'SinglePlayer') ? 'block' : 'none';
+    document.getElementById('fields-multiplayer').style.display = (tipo === 'Multiplayer') ? 'block' : 'none';
+
+    const spInput = document.querySelector('#fields-singleplayer input');
+    const mpInputs = document.querySelectorAll('#fields-multiplayer input');
+
+    if (tipo === 'SinglePlayer') {
+        spInput.required = true;
+        mpInputs.forEach(i => i.required = false);
+    } else if (tipo === 'Multiplayer') {
+        spInput.required = false;
+        mpInputs.forEach(i => i.required = true);
+    } else {
+        spInput.required = false;
+        mpInputs.forEach(i => i.required = false);
+    }
+}
+</script>
 {% endblock %}

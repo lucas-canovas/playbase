@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Moderação de Jogos — PlayBase{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <h2 style="color:var(--text); margin-bottom:24px;">Painel de Moderação de Jogos</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="moderation-grid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap:20px;">
+        {% for jogo in jogos %}
+        <div class="mod-card" style="background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:20px; display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; gap:15px; align-items:center;">
+                <img src="{{ jogo.imagem }}" alt="{{ jogo.nome }}" style="width:80px; height:80px; object-fit:cover; border-radius:8px;">
+                <div>
+                    <h3 style="margin:0; color:var(--text);">{{ jogo.nome }}</h3>
+                    <small style="color:var(--text-muted);">Tipo: {{ jogo.tipo() }} | Status: <strong>{{ jogo.status }}</strong></small>
+                </div>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <form action="{{ url_for('jogos.moderar_jogo', id=jogo.id, status='aprovado') }}" method="POST" style="flex:1;">
+                    <button type="submit" class="btn-mod approve" style="background:#00FF66; color:#000; padding:8px 16px; border-radius:6px; font-weight:bold; width:100%; border:none; cursor:pointer;">Aprovar</button>
+                </form>
+                <form action="{{ url_for('jogos.moderar_jogo', id=jogo.id, status='rejeitado') }}" method="POST" style="flex:1;">
+                    <button type="submit" class="btn-mod reject" style="background:#ff4d4d; color:#fff; padding:8px 16px; border-radius:6px; font-weight:bold; width:100%; border:none; cursor:pointer;">Rejeitar</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <p style="color:var(--text-muted);">Nenhum jogo pendente de moderação no momento.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

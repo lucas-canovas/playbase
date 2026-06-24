@@ -16,7 +16,7 @@
 
   <div class="form-panel" style="margin-bottom:32px;">
     <h2 style="font-size:1.1rem; text-align:left;">Nova categoria</h2>
-    <form method="post" action="{{ url_for('jogos.adicionar_categoria') }}" style="display:flex; gap:10px; align-items:flex-end;">
+    <form method="post" action="{{ url_for('categorias.adicionar_categoria') }}" style="display:flex; gap:10px; align-items:flex-end;">
       <div class="field-group" style="flex:1;">
         <label>Nome</label>
         <input type="text" name="nome" placeholder="ex: RPG, FPS, Aventura..." required>
@@ -32,11 +32,11 @@
 
       {% if session.get('usuarioLogado') %}
       <div class="category-edit-form">
-        <form method="post" action="{{ url_for('jogos.editar_categoria', id=categoria.id) }}" style="display:flex; gap:8px; align-items:center;">
+        <form method="post" action="{{ url_for('categorias.editar_categoria', id=categoria.id) }}" style="display:flex; gap:8px; align-items:center;">
           <input type="text" name="nome" value="{{ categoria.nome }}" required>
           <button type="submit" class="btn btn-warning">Editar</button>
         </form>
-        <form method="post" action="{{ url_for('jogos.remover_categoria', id=categoria.id) }}">
+        <form method="post" action="{{ url_for('categorias.remover_categoria', id=categoria.id) }}">
           <button type="submit" class="btn btn-danger">Excluir</button>
         </form>
       </div>

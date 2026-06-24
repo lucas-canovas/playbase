@@ -30,15 +30,15 @@
 
       <div class="user-actions">
         {% if usuario.is_admin %}
-          <form method="post" action="{{ url_for('jogos.remover_admin', email=usuario.email) }}">
+          <form method="post" action="{{ url_for('usuarios.remover_admin', email=usuario.email) }}">
             <button type="submit" class="btn btn-purple">Remover Admin</button>
           </form>
         {% else %}
-          <form method="post" action="{{ url_for('jogos.tornar_admin', email=usuario.email) }}">
+          <form method="post" action="{{ url_for('usuarios.tornar_admin', email=usuario.email) }}">
             <button type="submit" class="btn btn-primary">Tornar Admin</button>
           </form>
         {% endif %}
-        <form method="post" action="{{ url_for('jogos.excluir_usuario', email=usuario.email) }}"
+        <form method="post" action="{{ url_for('usuarios.excluir_usuario', email=usuario.email) }}"
               onsubmit="return confirm('Excluir {{ usuario.nome }}?')">
           <button type="submit" class="btn btn-danger">Excluir</button>
         </form>
