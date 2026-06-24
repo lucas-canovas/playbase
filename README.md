@@ -28,7 +28,6 @@ O **PlayBase** é uma aplicação web de catálogo de jogos desenvolvida com Pyt
 | Backend | Python, Flask |
 | Frontend | HTML, CSS |
 | E-mail | Flask-Mail (SMTP Gmail) |
-| Deploy | Vercel (via Procfile) |
 | Configuração | python-dotenv |
 
 ---
